@@ -84,8 +84,7 @@ def main():
         
         initial_portfolio_value = 10000
         
-        
-
+    
         for m in range (0, mc_simulations):
             #MC Simulation
             Z = np.random.normal(size=(time_frame, len(weights)))
