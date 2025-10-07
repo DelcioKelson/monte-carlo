@@ -69,12 +69,38 @@ def main():
         # Get stock data
         print(f"Retrieving data for {DEFAULT_STOCKS} from {start_date} to {end_date}")
         mean_returns, cov_matrix = get_stock_data(DEFAULT_STOCKS, start_date, end_date)
+
+        weights = np.random.random(len(DEFAULT_STOCKS))
+        weights /= np.sum(weights)
+
+        mc_simulations = 10000
+
+        time_frame = 100 # days
+
+        meanMetrics = np.full(shape=(time_frame, len(DEFAULT_STOCKS)), fill_value=0.0)
+        meanMetricsTransposed = meanMetrics.T
         
-        # Display results
-        print("\nMean Returns:")
-        print(mean_returns)
-        print(f"\nCovariance Matrix:")
-        print(cov_matrix)
+        portofolio_sims = np.full(shape=(time_frame, mc_simulations), fill_value=0.0)
+        
+        initial_portfolio_value = 10000
+        
+        
+
+        for m in range (0, mc_simulations):
+            #MC Simulation
+            Z = np.random.normal(size=(time_frame, len(weights)))
+            L = np.linalg.cholesky(cov_matrix)
+            dailyReturns = meanMetricsTransposed + np.inner(L, Z)
+            portofolio_sims[:, m] = np.cumprod(np.inner(weights, dailyReturns.T) + 1) * initial_portfolio_value
+       
+       
+        plt.figure(figsize=(10, 6))
+        plt.plot(portofolio_sims)
+        plt.title('Monte Carlo Simulation of Portfolio Value Over Time')
+        plt.xlabel('Days')
+        plt.ylabel('Portfolio Value')
+        plt.grid(True)
+        plt.show()
         
     except Exception as e:
         print(f"Error in main execution: {e}")
